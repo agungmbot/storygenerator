@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tetangga Bandung — Story &amp; Feed Calendar Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img id="brandLogoImg" class="brand-logo" alt="Logo Tetangga Bandung" />
+        <div class="brand-text">
+          <h1>Tetangga Bandung</h1>
+          <p>Generator Kalender Ketersediaan IG Story &amp; Feed</p>
+        </div>
+      </div>
+      <div class="topbar-badge" id="statusBadge">Siap digunakan</div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- LEFT COLUMN: 4-STEP CONTROLS -->
+    <section class="controls-panel" aria-label="Pengaturan Kalender">
+
+      <!-- STEP 1: PILIH BULAN -->
+      <div class="step-card">
+        <div class="step-header">
+          <span class="step-num">1</span>
+          <div class="step-title-group">
+            <h2>Pilih Bulan</h2>
+            <p>Tentukan bulan dan tahun yang ingin ditampilkan di kalender.</p>
+          </div>
+        </div>
+
+        <div class="month-controls">
+          <button type="button" class="icon-btn" id="prevMonthBtn" aria-label="Bulan sebelumnya" title="Bulan sebelumnya">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+
+          <div class="month-select-group">
+            <select id="monthSelect" aria-label="Pilih Bulan"></select>
+            <select id="yearSelect" aria-label="Pilih Tahun"></select>
+          </div>
+
+          <button type="button" class="icon-btn" id="nextMonthBtn" aria-label="Bulan berikutnya" title="Bulan berikutnya">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+
+        <div class="sub-row">
+          <span class="sub-label">Bahasa judul bulan di gambar:</span>
+          <div class="mini-segmented" role="group" aria-label="Bahasa bulan">
+            <button type="button" class="mini-seg-btn active" data-lang="en">English (October)</button>
+            <button type="button" class="mini-seg-btn" data-lang="id">Indonesia (Oktober)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2: PILIH TANGGAL -->
+      <div class="step-card">
+        <div class="step-header">
+          <span class="step-num">2</span>
+          <div class="step-title-group">
+            <h2>Pilih Tanggal</h2>
+            <p>Pilih mode sesuai kondisi — klik atau geser tanggal untuk memilih cepat.</p>
+          </div>
+        </div>
+
+        <div class="mode-switch" role="radiogroup" aria-label="Mode pilihan tanggal">
+          <button
+            type="button"
+            class="mode-btn active"
+            id="modeAvailableBtn"
+            data-mode="available"
+            aria-pressed="true"
+          >
+            <span class="mode-dot mode-dot--avail"></span>
+            <span class="mode-btn-text">
+              <strong>Yang dipilih = Available</strong>
+              <small>Cocok jika tanggal tersedia lebih sedikit</small>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            class="mode-btn"
+            id="modeUnavailableBtn"
+            data-mode="unavailable"
+            aria-pressed="false"
+          >
+            <span class="mode-dot mode-dot--unavail"></span>
+            <span class="mode-btn-text">
+              <strong>Yang dipilih = Tidak Available</strong>
+              <small>Cocok jika tanggal penuh lebih sedikit</small>
+            </span>
+          </button>
+        </div>
+
+        <div class="picker-shell">
+          <div class="picker-weekdays" aria-hidden="true">
+            <span class="is-weekend-rate">Min</span>
+            <span>Sen</span>
+            <span>Sel</span>
+            <span>Rab</span>
+            <span>Kam</span>
+            <span class="is-weekend-rate">Jum</span>
+            <span class="is-weekend-rate">Sab</span>
+          </div>
+          <div class="picker-grid" id="datePickerGrid" role="grid" aria-label="Kalender pilih tanggal"></div>
+        </div>
+
+        <div class="picker-footer">
+          <div class="summary-pills">
+            <span class="pill pill--avail" id="availCountPill">0 tersedia</span>
+            <span class="pill pill--unavail" id="unavailCountPill">31 penuh</span>
+          </div>
+          <div class="picker-actions">
+            <button type="button" class="text-btn" id="clearDatesBtn">Reset Pilihan</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3: PILIH UKURAN -->
+      <div class="step-card">
+        <div class="step-header">
+          <span class="step-num">3</span>
+          <div class="step-title-group">
+            <h2>Pilih Ukuran</h2>
+            <p>Bisa langsung ganti ukuran kapan saja tanpa input ulang tanggal.</p>
+          </div>
+        </div>
+
+        <div class="size-grid" role="radiogroup" aria-label="Ukuran gambar">
+          <button type="button" class="size-card active" data-size="story" aria-pressed="true">
+            <div class="ratio-icon ratio-icon--story" aria-hidden="true">
+              <div class="ratio-inner-card"></div>
+            </div>
+            <div class="size-info">
+              <strong>IG Story</strong>
+              <span>9:16 &middot; 1080 &times; 1920 px</span>
+            </div>
+          </button>
+
+          <button type="button" class="size-card" data-size="feed" aria-pressed="false">
+            <div class="ratio-icon ratio-icon--feed" aria-hidden="true">
+              <div class="ratio-inner-card"></div>
+            </div>
+            <div class="size-info">
+              <strong>IG Feed</strong>
+              <span>4:5 &middot; 1080 &times; 1350 px</span>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 4: PILIH BACKGROUND & LAYER -->
+      <div class="step-card">
+        <div class="step-header">
+          <span class="step-num">4</span>
+          <div class="step-title-group">
+            <h2>Pilih Background &amp; Layer</h2>
+            <p>Pilih foto latar dari galeri atau unggah foto sendiri.</p>
+          </div>
+        </div>
+
+        <div class="bg-grid" id="bgGrid" role="radiogroup" aria-label="Pilihan background"></div>
+
+        <div class="custom-upload-row">
+          <input type="file" id="customBgInput" accept="image/*" hidden />
+          <button type="button" class="outline-btn" id="uploadBgBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Upload Foto Lain (Opsional)
+          </button>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- OPTIONAL NAVY OVERLAY -->
+        <div class="overlay-control">
+          <div class="toggle-row">
+            <label for="navyOverlayToggle" class="toggle-label-group">
+              <span class="swatch-navy" aria-hidden="true"></span>
+              <span>
+                <strong>Layer Biru Gelap Transparan</strong>
+                <small>Warna biru logo (#023047) agar kalender lebih menonjol</small>
+              </span>
+            </label>
+            <label class="switch">
+              <input type="checkbox" id="navyOverlayToggle" checked />
+              <span class="switch-track"></span>
+            </label>
+          </div>
+
+          <div class="slider-row" id="overlayOpacityRow">
+            <span>Kepekatan layer</span>
+            <input type="range" id="overlayOpacitySlider" min="10" max="75" step="1" value="38" />
+            <span class="slider-val" id="overlayOpacityVal">38%</span>
+          </div>
+        </div>
+
+        <!-- CALENDAR CARD TRANSPARENCY -->
+        <div class="overlay-control card-transparency-control">
+          <div class="toggle-row">
+            <div class="toggle-label-group">
+              <span class="swatch-card-glass" aria-hidden="true"></span>
+              <span>
+                <strong>Transparansi Kartu Kalender</strong>
+                <small>Geser agar foto di belakang kalender sedikit terlihat</small>
+              </span>
+            </div>
+          </div>
+
+          <div class="slider-row">
+            <span>Transparansi</span>
+            <input type="range" id="cardTransparencySlider" min="0" max="45" step="1" value="12" />
+            <span class="slider-val" id="cardTransparencyVal">12%</span>
+          </div>
+        </div>
+
+        <div class="extra-toggles">
+          <label class="checkbox-chip">
+            <input type="checkbox" id="showWeekdaysToggle" checked />
+            <span>Tampilkan singkatan hari (J, S, M merah)</span>
+          </label>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- RIGHT COLUMN: LIVE PREVIEW & DOWNLOAD -->
+    <aside class="preview-panel" aria-label="Pratinjau dan Download">
+      <div class="preview-sticky">
+        <div class="preview-header">
+          <div>
+            <h2>Pratinjau Hasil</h2>
+            <p id="previewMeta">IG Story &middot; 1080 &times; 1920 px</p>
+          </div>
+          <span class="live-dot">Live</span>
+        </div>
+
+        <div class="canvas-stage" id="canvasStage">
+          <canvas id="previewCanvas" width="1080" height="1920"></canvas>
+        </div>
+
+        <div class="download-bar">
+          <div class="format-picker" role="group" aria-label="Format file">
+            <span class="format-label">Format:</span>
+            <div class="mini-segmented">
+              <button type="button" class="mini-seg-btn active" data-format="jpg">JPG</button>
+              <button type="button" class="mini-seg-btn" data-format="png">PNG</button>
+            </div>
+          </div>
+
+          <button type="button" class="download-btn" id="downloadBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>OK &mdash; Download Gambar</span>
+          </button>
+        </div>
+
+        <div class="post-download-hint" id="postDownloadHint" hidden>
+          <span id="postDownloadText"></span>
+          <button type="button" class="hint-switch-btn" id="quickSwitchSizeBtn"></button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="assets-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
