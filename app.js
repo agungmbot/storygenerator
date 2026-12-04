@@ -355,9 +355,13 @@
       30 +
       padBottom;
 
+    const legendGap = state.size === 'feed' ? 28 : 36;
+    const legendH = 66;
+    const totalBlockH = cardH + legendGap + legendH;
+
     const cardX = Math.round((W - cardW) / 2);
-    const verticalBias = state.size === 'feed' ? 0.43 : 0.47;
-    const cardY = Math.round((H - cardH) * verticalBias);
+    const verticalBias = state.size === 'feed' ? 0.39 : 0.46;
+    const cardY = Math.round((H - totalBlockH) * verticalBias);
 
     const cardAlpha = Math.max(0.5, Math.min(1, 1 - state.cardTransparency / 100));
 
@@ -466,7 +470,7 @@
 
     // 7. Calendar Date Numerals
     // Available dates: yellow brand circle (#FEB705) + bold dark navy text (#023047)
-    // Unavailable dates: clean dimmed gray without strikethrough
+    // Unavailable dates: dimmed gray with crisp per-date strikethrough
     const firstRowCenterY =
       cardY + padTop + headerRowH + weekdaySectionH + gapToFirstRow;
 
@@ -496,13 +500,87 @@
         ctx.fillText(dayStr, cx, cy + 1);
       } else {
         ctx.font = `500 38px ${FONT_FAMILY}`;
-        ctx.fillStyle = 'rgba(29, 36, 43, 0.27)';
+        ctx.fillStyle = 'rgba(29, 36, 43, 0.30)';
         ctx.fillText(dayStr, cx, cy + 1);
+
+        const metrics = ctx.measureText(dayStr);
+        const halfLen = metrics.width / 2 + 6;
+        ctx.beginPath();
+        ctx.moveTo(cx - halfLen, cy + 1);
+        ctx.lineTo(cx + halfLen, cy + 1);
+        ctx.strokeStyle = 'rgba(29, 36, 43, 0.34)';
+        ctx.lineWidth = 2.8;
+        ctx.lineCap = 'round';
+        ctx.stroke();
       }
     }
 
-    // 8. IG Handle "@tetangga.bandung" centered at bottom of image
-    const handleY = state.size === 'feed' ? H - 72 : H - 148;
+    // 8. Legend Pill right below the calendar card
+    const legendText = '= tanggal yang masih tersedia';
+    ctx.font = `600 26px ${FONT_FAMILY}`;
+    const legendTextW = ctx.measureText(legendText).width;
+    const dotR = 15;
+    const dotGap = 14;
+    const pillPadX = 34;
+    const pillW = Math.round(pillPadX * 2 + dotR * 2 + dotGap + legendTextW);
+    const pillX = Math.round((W - pillW) / 2);
+    const pillY = cardY + cardH + legendGap;
+    const pillR = legendH / 2;
+
+    // Outer-only shadow for legend pill so translucency stays clean
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, W, H);
+    ctx.moveTo(pillX + pillR, pillY);
+    ctx.lineTo(pillX + pillW - pillR, pillY);
+    ctx.quadraticCurveTo(pillX + pillW, pillY, pillX + pillW, pillY + pillR);
+    ctx.lineTo(pillX + pillW, pillY + legendH - pillR);
+    ctx.quadraticCurveTo(pillX + pillW, pillY + legendH, pillX + pillW - pillR, pillY + legendH);
+    ctx.lineTo(pillX + pillR, pillY + legendH);
+    ctx.quadraticCurveTo(pillX, pillY + legendH, pillX, pillY + legendH - pillR);
+    ctx.lineTo(pillX, pillY + pillR);
+    ctx.quadraticCurveTo(pillX, pillY, pillX + pillR, pillY);
+    ctx.closePath();
+    ctx.clip('evenodd');
+
+    ctx.shadowColor = 'rgba(2, 24, 38, 0.22)';
+    ctx.shadowBlur = 28;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = 10;
+    drawRoundedRectPath(ctx, pillX, pillY, pillW, legendH, pillR);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fill();
+    ctx.restore();
+
+    // Legend pill fill & optional frosted border matching the calendar card
+    drawRoundedRectPath(ctx, pillX, pillY, pillW, legendH, pillR);
+    ctx.fillStyle = `rgba(255, 255, 255, ${cardAlpha})`;
+    ctx.fill();
+
+    if (state.cardTransparency > 0) {
+      drawRoundedRectPath(ctx, pillX, pillY, pillW, legendH, pillR);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    // Yellow circle dot inside legend pill
+    const dotCx = pillX + pillPadX + dotR;
+    const legendCy = pillY + legendH / 2;
+    ctx.beginPath();
+    ctx.arc(dotCx, legendCy, dotR, 0, Math.PI * 2);
+    ctx.fillStyle = '#FEB705';
+    ctx.fill();
+
+    // Legend text
+    ctx.font = `600 26px ${FONT_FAMILY}`;
+    ctx.fillStyle = '#1D242B';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(legendText, dotCx + dotR + dotGap, legendCy + 1);
+
+    // 9. IG Handle "@tetangga.bandung" centered at bottom of image
+    const handleY = state.size === 'feed' ? H - 64 : H - 148;
     ctx.save();
     ctx.font = `600 32px ${FONT_FAMILY}`;
     ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';

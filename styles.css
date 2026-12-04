@@ -421,9 +421,11 @@ input {
 
 .day-cell.is-unavailable {
   background: #F1EFEA;
-  color: #B4B8BC;
+  color: #AEB3B8;
   border-color: transparent;
   font-weight: 500;
+  text-decoration: line-through;
+  text-decoration-thickness: 1.7px;
 }
 
 .day-cell.is-unavailable.is-picked {
@@ -431,6 +433,8 @@ input {
   color: var(--danger-ink);
   border-color: var(--danger-border);
   font-weight: 600;
+  text-decoration: line-through;
+  text-decoration-thickness: 1.9px;
 }
 
 .picker-footer {
